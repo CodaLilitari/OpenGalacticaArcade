@@ -10,6 +10,8 @@ python -B -m unittest discover -s tests -v
 
 The ordinary tests need no game files. They use blank buffers below the launcher's image checks, synthetic archive entries and a digital pilot that reads the previous update. They cover all courses, fuel exhaustion, a failed approach, reset, entering initials, strip addressing, cut alignment and rejection of bad inputs.
 
+The [battle checks](../tests/test_battle.py) run without an audio device. They compare each impact request with the first picture of its hit take, fly without firing, and check the engine, boost, stereo placement, resets and optional sound files. They test events and sample data. Listening to the final mix is a separate check.
+
 A neutral test pattern also checks that the first two brightness levels above black remain distinct at three display widths. One additional test can decode the whole 9,000-mile run from your own files without opening a window or writing captures. Set these variables only in the test shell. Leave them unset for the media-free tests.
 
 ```powershell
@@ -19,6 +21,16 @@ python -B -m unittest discover -s tests -v
 ```
 
 You can set `OGA_TEST_FIRST` for a known frame offset. For an independent reference check, run `python -B tools/lettering.py ..\roms` with both cabinet sets present.
+
+## Listening checks for 0.3.0
+
+With the local game image and the 2× transfer, a scripted Patrol pilot on the low route took the first two rings, steered below the third and recovered for the last two. The score reached 50,250 with 19 hits and four rings. We recorded the Desktop mixer through the SDL disk driver. The film channel stayed idle throughout the approach.
+
+We replayed the same controls through the display and compared all 1,106 updates with the audio run. The picture numbers, flight phases, ring counts and 17 logged events agreed. The missed ring sounded at approach frame 412. Braking started at 585. The catches sounded at picture 13,061 and the final pass started at 13,083. The 960 × 720 clip uses the recorded stereo mix with 6 dB of gain and a short fade at the cut.
+
+A second pilot missed all five rings. The first four produced a single descending signal each. The last missed ring coincided with the debrief and produced one longer warning. The catches and final pass stayed silent.
+
+The three-wave control in [test_battle.py](../tests/test_battle.py) covers all 19 rings, including the four in the escort pass. There are three brake and latch sequences and one close pass. The test also checks the [three engine edits](sound.md) against their release hashes.
 
 ## What was tested on Windows
 
@@ -72,7 +84,7 @@ The GUI targets x64 Windows and .NET Framework 4.8. It can be built using the fr
 .\windows\build.ps1 -OutputDirectory ..\oga-build
 ```
 
-Place the executable beside `galactica.py` in a clean export of the source tree. Keep the Python modules, the `flight` folder and `windows/Marquee.png` in place. The build creates the winged icon from [Badge.cs](../windows/Badge.cs) and embeds it in the executable. Windows packages consist of the source export and this executable. No Python interpreter or third-party binaries are stored in the ZIP.
+Place the executable beside `galactica.py` in a clean export of the source tree. Keep the Python modules, the `effects` folder, the `flight` folder and `windows/Marquee.png` in place. The build creates the winged icon from [Badge.cs](../windows/Badge.cs) and embeds it in the executable. Windows packages consist of the source export and this executable. No Python interpreter or third-party binaries are stored in the ZIP.
 
 The optional launcher obtains [Python 3.13.17 embeddable x64](https://www.python.org/downloads/release/python-31317/) and three binary wheels. [Runtime.cs](../windows/Runtime.cs) pins all URLs and SHA-256 values. Each download is checked before unpacking into a private staging folder. The GUI prompts first. Calling `OpenGalacticaArcade.exe --install-runtime` explicitly requests this setup from the command line.
 

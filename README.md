@@ -4,9 +4,11 @@
 
 Bring **your own July game image and full interleaved recording**. The screenshots below show the new flight rules, instruments and scoring in action. The project includes no ROMs, playable footage, music or media downloader. It makes no claim that Atari finished this version.
 
-[Windows x64 download](https://github.com/CodaLilitari/OpenGalacticaArcade/releases/latest/download/OpenGalacticaArcade-Windows-x64.zip) · [Release notes and checksums](https://github.com/CodaLilitari/OpenGalacticaArcade/releases/latest) · [Picture and sound recipes](docs/video.md) · [Research and credits](docs/sources.md)
+[Windows x64 download](https://github.com/CodaLilitari/OpenGalacticaArcade/releases/latest/download/OpenGalacticaArcade-Windows-x64.zip) · [Release notes and checksums](https://github.com/CodaLilitari/OpenGalacticaArcade/releases/latest) · [Picture recipes](docs/video.md) · [Sound bench](docs/sound.md) · [Research and credits](docs/sources.md)
 
 ![The Flight Test launcher with a painted space scene, flight controls and illuminated Launch button](docs/launcher.png)
+
+**New in 0.3.0** · Listen for the Raider crossing the cockpit. On the way home, a rising sweep confirms each ring. The Viper slows and the catches close as the ship docks. The Windows package includes the three edited engine sounds. You can also [make your own from one flyby](docs/sound.md#recut-the-three-engine-sounds).
 
 ## Get airborne
 
@@ -53,7 +55,7 @@ Press **F6** again to switch before launch. Check each recording separately. The
 | Playback | MP4, MOV, MKV or M4V, 30000/1001 progressive | Red's `bsgalac` MAME build and a rebuilt disc |
 | Game image | 19 chips checked, lettering read from your dumps | Same checks, original cabinet program running |
 | Flight | New clock and approximate fuel use | The 6809 advances the mission and consumes fuel |
-| Sound | Selected film audio and two synthesized effects | Disc audio and the emulated sound board |
+| Sound | Film at launch and over the planet, plus [live battle and landing effects](docs/sound.md) | Disc audio and the emulated sound board |
 
 A gameplay capture, a trailer or a movie edited into one continuous flight will fail the disc checks. You do **not** need the *Fire Fox* movie, its CHD or a video upscaler. Both players run the same [flight rules](flight/sortie.lua).
 
@@ -111,4 +113,4 @@ The [recomp.board manifest](.recomp.json) describes Desktop as a [port by rewrit
 
 Thanks to **Dutchman2000** for preserving the build, **ScottithGames** for documenting the disc and **Red** for the cabinet driver, picture research and disc builder. Flight Test was developed by Coda with Andrei at [CodaLilitari](https://github.com/CodaLilitari). See [sources and acknowledgments](docs/sources.md).
 
-[Apache 2.0](LICENSE) covers the original project code. Game names identify the compatible software. The gameplay stills document the player. The original programs, film, audio and artwork shown remain with their owners. This is an independent preservation project.
+[Apache 2.0](LICENSE) covers the original project code. The [sound notes](docs/sound.md#where-the-effects-came-from) identify the new engine edits. Game names identify the compatible software. The gameplay stills document the player. The original programs, film, audio and artwork shown remain with their owners. This is an independent preservation project.

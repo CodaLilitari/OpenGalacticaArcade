@@ -1,0 +1,4 @@
+# Only for the offline flyby recipe, tested with Python 3.13 on Windows.
+numpy==2.5.4
+scipy==1.18.1
+pygame-ce==2.5.9

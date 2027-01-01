@@ -29,6 +29,10 @@
 *.jpeg
 *.bmp
 *.wav
+# Three finished Flight Test engine cues. Keep source recordings local.
+!/effects/pass.wav
+!/effects/escape.wav
+!/effects/turbo.wav
 *.ogg
 *.flac
 *.mp3

@@ -70,9 +70,21 @@ The cabinet's **Pro Limit** switch sets PRO to four waves on Moderate and eight 
 ## Flight Test rules
 
 - The **cabinet** runs the original 6809 code and uses its wave counter, scene, clock, fuel consumption and player feedback. [cabinet.lua](../flight/cabinet.lua) supplements the machine at runtime. It requests projectile and impact sounds from the emulated sound board when the board is free.
-- The **desktop player** follows a new cue list at 60,000/1,001 updates per second. [reel.lua](../flight/reel.lua) approximates burn intervals and schedules the transitions. It does not execute a 6809. Two new effects accompany sound read from the user's launch and planet strips.
+- The **desktop player** follows a new cue list at 60,000/1,001 updates per second. [reel.lua](../flight/reel.lua) approximates burn intervals and schedules the transitions. It does not execute a 6809. The player's effects accompany the sound in the user's launch and planet strips.
 - **Both** use the same hand-tracked sight positions, firing windows, alternate takes, course selection, bonus targets, boost, docking rings and session high scores. The stick moves the sight over a filmed flight. The player cannot freely pilot the camera.
 - Each completed run of Flight Test ends after one, two or three landings. PRO asks for greater accuracy over three waves. The original program's four- or eight-wave PRO limit is a separate behavior documented in [Red's cabinet notes](https://github.com/CodaLilitari/prototype-arcade-drivers/blob/1fa19761e196994d7aff203b9af0004bf97b0d5c/docs/battlestar-galactica.md). The added landings on shorter courses and the bonus escort are design decisions.
+
+## Space battle audio
+
+The surviving laserdisc recording has no battle effects in pictures 2,611–8,250. The program can still make sounds on the cabinet's own board. Flight Test uses that board in Cabinet mode. Two guns alternate commands 0x32 and 0x33. A hit requests 0x2A. The [Fire Fox driver](https://github.com/mamedev/mame/blob/master/src/mame/atari/firefox.cpp) mixes all four POKEY chips into both speakers.
+
+In the July set, the two gun commands each activated one noise channel for 37 display updates. The collision command used two for 44. Those timings informed the new [desktop effects](../battle.py). The slight separation between the guns and the moving stereo position of each fighter are additions to Flight Test.
+
+Desktop starts the turbine when the Raider enters range. A hit cuts it short on the first picture of the explosion. If the Raider escapes, its engine trails away. The high and low approaches have different pitches. Turbo has its own cue. Engine sounds fade as you leave the battle. Desktop can synthesize all these sounds. Flight Test 0.3.0 also includes three edited engine cues blended with the synthesizer. The [sound bench](sound.md) gives the source, cut points, filters and a recipe for making alternatives.
+
+## Landing audio
+
+The flight rules resolve each ring once. A rising sweep confirms a lock and a lower buzz marks a miss. The escort pass gives the same ring signals. Only a successful landing starts the brake and deck sequence. The catches sound on disc picture 13,061, when **DOCKING COMPLETE** first appears on the transfer we checked. The longer final shot also gives the Viper time to pass the camera. These are [new effects](../landing.py) for the Desktop player.
 
 ## The launcher
 
@@ -82,4 +94,4 @@ The [flight panel](launcher.png) is a modern design for this project. The [OpenM
 
 Dutchman2000 released the playable cabinet configuration of the program. ScottithGames documented the interleaved disc on video. Red developed the compatible MAME driver, studied the program and picture timing, and built [makedisc](https://github.com/CodaLilitari/prototype-arcade-drivers/blob/1fa19761e196994d7aff203b9af0004bf97b0d5c/tools/makedisc.cpp). The [MAME Lua reference](https://docs.mamedev.org/luascript/ref-render.html) describes the rendering interface used here.
 
-This repository distributes independent code and the new launcher artwork. The driver, third-party runtimes, tools, optional models and all original game material have their own authors and terms. Please keep media and dumps out of patches and issue reports.
+This repository includes independent code, launcher artwork and three edited engine sounds. The driver, third-party runtimes, tools, optional models and all original game material have their own authors and terms. Please keep media and dumps out of patches and issue reports.

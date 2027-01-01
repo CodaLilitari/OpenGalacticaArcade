@@ -184,6 +184,8 @@ def play(transfer, chips, options):
                 budget = 0
             while budget >= STEP:
                 engine.tick(pilot.read(buttons, clicks))
+                if speaker:
+                    speaker.battle.tick(g)
                 buttons.clear()
                 clicks.clear()
                 budget -= STEP

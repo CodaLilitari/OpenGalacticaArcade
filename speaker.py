@@ -1,34 +1,12 @@
-"""Local film audio and two original, non-musical cockpit effects."""
+"""Local film audio and the desktop flight mixer."""
 
 from __future__ import annotations
-
-from array import array
-from math import exp, sin, tau
-from random import Random
 
 import av
 import pygame as pg
 
+from battle import Battle, RATE
 from deck import FPS, local_file
-
-RATE = 48000
-
-
-def effect(impact: bool):
-    """Short filtered noise burst or a downward sweep. Generated in memory."""
-    data = array("h")
-    rng = Random(84)
-    state = 0.0
-    for i in range(round(RATE * (0.36 if impact else 0.11))):
-        t = i / RATE
-        if impact:
-            state += (0.14 - 0.28 * t) * (rng.uniform(-1, 1) - state)
-            amplitude = (state * 1.8 + 0.23 * sin(tau * t * (89 - 98 * t))) * exp(-10 * t)
-        else:
-            amplitude = 0.32 * sin(tau * t * (1560 - 5850 * t)) * exp(-34 * t)
-        value = round(12500 * min(1, i / 60) * amplitude)
-        data.extend((value, value))
-    return pg.mixer.Sound(buffer=data)
 
 
 class FilmAudio:
@@ -80,14 +58,14 @@ class FilmAudio:
 class Speaker:
     def __init__(self, transfer, milliseconds):
         pg.mixer.init(frequency=RATE, size=-16, channels=2, buffer=512, allowedchanges=0)
-        self.fx = {"beam": effect(False), "impact": effect(True)}
+        self.battle = Battle()
         self.film = FilmAudio(transfer, milliseconds) if transfer.audio else None
         self.voice = pg.mixer.Channel(0)
         self.voice.set_volume(0.72)
         self.now = self.playing = None
 
     def fire(self, event):
-        pg.mixer.Channel(1 if event == "beam" else 2).play(self.fx[event])
+        self.battle.fire(event)
 
     @staticmethod
     def cue(picture):

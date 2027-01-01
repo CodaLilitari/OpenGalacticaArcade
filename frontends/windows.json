@@ -1,9 +1,9 @@
 {
   "format": "OpenGalacticaArcade front end 1",
-  "release": "v0.2.1",
-  "download": "https://github.com/CodaLilitari/OpenGalacticaArcade/releases/download/v0.2.1/OpenGalacticaArcade-Windows-x64.zip",
+  "release": "v0.3.0",
+  "download": "https://github.com/CodaLilitari/OpenGalacticaArcade/releases/download/v0.3.0/OpenGalacticaArcade-Windows-x64.zip",
   "package": "OpenGalacticaArcade-Windows-x64.zip",
-  "sha256": "f8b8125c7b6f7c2651d8662b2b823c460591a5be0e1a47841210e6f4e9e7bf9d",
+  "sha256": "ea071fb950139758454468990eec0e6314bfefa4566fde4f0d95c03f579ab8e3",
   "directory": ".",
   "system": "Windows",
   "architecture": "x86_64",

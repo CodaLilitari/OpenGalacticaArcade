@@ -9,7 +9,7 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("OpenGalacticaArcade")]
 [assembly: System.Reflection.AssemblyDescription("Flight Test")]
 [assembly: System.Reflection.AssemblyProduct("OpenGalacticaArcade")]
-[assembly: System.Reflection.AssemblyVersion("0.2.1.0")]
+[assembly: System.Reflection.AssemblyVersion("0.3.0.0")]
 
 namespace OpenGalacticaArcade {
     sealed class Start : Form {
