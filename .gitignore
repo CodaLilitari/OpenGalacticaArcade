@@ -16,6 +16,15 @@
 *.png
 !/windows/Marquee.png
 !/docs/launcher.png
+# Reviewed gameplay stills only.
+!/docs/flight/takeoff.png
+!/docs/flight/altitude.png
+!/docs/flight/pursuit.png
+!/docs/flight/escape.png
+!/docs/flight/impact.png
+!/docs/flight/planet.png
+!/docs/flight/landing.png
+!/docs/flight/debrief.png
 *.jpg
 *.jpeg
 *.bmp

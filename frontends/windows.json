@@ -1,0 +1,71 @@
+{
+  "format": "OpenGalacticaArcade front end 1",
+  "release": "v0.2.1",
+  "download": "https://github.com/CodaLilitari/OpenGalacticaArcade/releases/download/v0.2.1/OpenGalacticaArcade-Windows-x64.zip",
+  "package": "OpenGalacticaArcade-Windows-x64.zip",
+  "sha256": "f8b8125c7b6f7c2651d8662b2b823c460591a5be0e1a47841210e6f4e9e7bf9d",
+  "directory": ".",
+  "system": "Windows",
+  "architecture": "x86_64",
+  "gui": "OpenGalacticaArcade.exe",
+  "guiRuntime": ".NET Framework 4.8",
+  "command": [
+    "OpenGalacticaArcade.exe"
+  ],
+  "autoUpdate": false,
+  "workEnvironment": "OGA_HOME",
+  "defaultWork": "%LOCALAPPDATA%\\OpenGalacticaArcade",
+  "settings": "choices.txt",
+  "alternate": "alternate-video.txt",
+  "runtime": {
+    "setup": [
+      "--install-runtime"
+    ],
+    "requiresConsent": true,
+    "network": "First installation downloads a private runtime from Python.org and PyPI. Local play is offline."
+  },
+  "editions": [
+    {
+      "id": "desktop",
+      "system": "Arcade",
+      "input": {
+        "roms": "Folder with bsgalac.zip, plus firefox.zip beside it for a split set.",
+        "video": "Complete interleaved recording at 30000/1001 frames per second."
+      },
+      "verify": [
+        "--roms",
+        "{roms}",
+        "--video",
+        "{video}",
+        "--check"
+      ],
+      "launch": [
+        "--roms",
+        "{roms}",
+        "--video",
+        "{video}"
+      ]
+    },
+    {
+      "id": "cabinet",
+      "system": "Arcade",
+      "input": {
+        "cabinet": "Driver folder with prototypes.exe, the ROM sets in roms and a rebuilt roms/bsgalac/bsgalac.chd."
+      },
+      "verify": [
+        "--cabinet",
+        "{cabinet}",
+        "--check"
+      ],
+      "launch": [
+        "--cabinet",
+        "{cabinet}"
+      ]
+    }
+  ],
+  "flags": [
+    "--mouse",
+    "--fullscreen",
+    "--quiet"
+  ]
+}

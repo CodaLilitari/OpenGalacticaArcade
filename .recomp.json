@@ -1,0 +1,76 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Battlestar Galactica",
+  "system": "Arcade",
+  "type": "port",
+  "original": {
+    "revision": "July 24, 1984 cabinet prototype",
+    "files": [
+      {
+        "name": "bsg_8b.bin",
+        "size": 16384,
+        "crc32": "6f074fbb",
+        "sha1": "ed227fe2ca3bddba0d150b9e607c6a088723d555"
+      },
+      {
+        "name": "bsg_7b.bin",
+        "size": 16384,
+        "crc32": "442e01b4",
+        "sha1": "dbc9a2b3bd46ea0519d15e583497d1975db820cf"
+      },
+      {
+        "name": "bsg_6b.bin",
+        "size": 16384,
+        "crc32": "fa736fe3",
+        "sha1": "07373dda37b8b9f999a99d18abb998195e8e7bb6"
+      },
+      {
+        "name": "bsg_4a.bin",
+        "size": 16384,
+        "crc32": "bc177e38",
+        "sha1": "958a9d28e8a91b9dd44b9f3bd441c3dec107d348"
+      }
+    ]
+  },
+  "project": "OpenGalacticaArcade",
+  "status": "released",
+  "targets": [
+    "Windows"
+  ],
+  "toolchain": [
+    "Python",
+    "Lua",
+    "pygame-ce",
+    "PyAV"
+  ],
+  "approach": "Desktop rewrite of Atari’s unfinished laserdisc game. It reads the original lettering and plays the owner's interleaved recording with new flight rules.",
+  "maintainers": [
+    {
+      "name": "Andrei Kiralv",
+      "link": "https://github.com/CodaLilitari"
+    }
+  ],
+  "launchers": [
+    {
+      "path": "frontends/windows.json",
+      "in": "repo",
+      "format": "OpenGalacticaArcade front end 1"
+    }
+  ],
+  "links": [
+    {
+      "label": "Windows releases",
+      "url": "https://github.com/CodaLilitari/OpenGalacticaArcade/releases"
+    },
+    {
+      "label": "Flight tests",
+      "url": "https://github.com/CodaLilitari/OpenGalacticaArcade/blob/main/docs/verification.md"
+    }
+  ],
+  "tags": [
+    "LaserDisc",
+    "prototype",
+    "rewrite"
+  ],
+  "notes": "Flight Test adds aiming, scoring and docking to the surviving film. The Desktop player has its own flight clock. The optional Cabinet mode runs Atari’s original 6809 program in a separate MAME build. Neither mode uses static recompilation. The four listed files identify the game-specific chips. The launcher checks all 19 members."
+}

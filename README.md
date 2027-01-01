@@ -2,7 +2,7 @@
 
 **Flight Test** is a playable interpretation of Atari's unfinished July 1984 *Battlestar Galactica* conversion for *Fire Fox*. Fly a Viper, pick a high or low approach, shoot the marked Raiders and bring the ship home. A hit switches to the matching explosion photographed on the disc.
 
-Bring **your own July game image and full interleaved recording**. The project includes no ROMs, footage, music, extracted artwork or media downloader. It adds new flight rules, instruments and scoring. It makes no claim that Atari finished this version.
+Bring **your own July game image and full interleaved recording**. The screenshots below show the new flight rules, instruments and scoring in action. The project includes no ROMs, playable footage, music or media downloader. It makes no claim that Atari finished this version.
 
 [Windows x64 download](https://github.com/CodaLilitari/OpenGalacticaArcade/releases/latest/download/OpenGalacticaArcade-Windows-x64.zip) · [Release notes and checksums](https://github.com/CodaLilitari/OpenGalacticaArcade/releases/latest) · [Picture and sound recipes](docs/video.md) · [Research and credits](docs/sources.md)
 
@@ -15,6 +15,26 @@ Bring **your own July game image and full interleaved recording**. The project i
 3. Choose **Check files** and then **Launch**. Start with **1** and **Space**. Press **H** on the mission screen for instructions.
 
 Already running Red's cabinet build? Choose **Cabinet** and select `prototypes.exe` or its disc image in `roms/bsgalac/bsgalac.chd`. Both controls point to the same installation. See [cabinet setup](docs/sources.md#cabinet-setup).
+
+## A flight in pictures
+
+These are Desktop captures from **Flight Test 0.2.1** with the [faithful 2× transfer](docs/video.md). Select a picture to open the full 1024 × 768 frame.
+
+| Leaving Galactica | First pursuit |
+| --- | --- |
+| [![Viper ready over the hull of Galactica](docs/flight/takeoff.png)](docs/flight/takeoff.png) | [![A Raider crosses the green sight during a turbo boost](docs/flight/pursuit.png)](docs/flight/pursuit.png) |
+| **Low over the planet** | **The last ring** |
+| [![Two beams converge on the marked ship above the blue horizon](docs/flight/planet.png)](docs/flight/planet.png) | [![Four rings filled and the sight held over the landing bay for the fifth](docs/flight/landing.png)](docs/flight/landing.png) |
+
+### What changes when you fire?
+
+Watch the crosshair. It stays in exactly the same place in these two runs. Firing on the first pass switches the player to a filmed explosion for 25 pictures. The two runs rejoin at disc picture 3,155.
+
+| Let the Raider pass · picture 3,046 | Fire on target · picture 3,076 |
+| --- | --- |
+| [![The Raider escapes above the sight. Fuel reads 65.](docs/flight/escape.png)](docs/flight/escape.png) | [![The Raider explodes at the sight. Fuel reads 73.](docs/flight/impact.png)](docs/flight/impact.png) |
+
+[How we checked the two takes](docs/verification.md#one-pass-two-outcomes) · [Prototype and flight rules](docs/sources.md#flight-test-rules)
 
 ### At the flight panel
 
@@ -53,10 +73,10 @@ A gameplay capture, a trailer or a movie edited into one continuous flight will 
 The first joystick's two axes steer. Buttons 1 and 2 fire and boost. With mouse steering enabled, move the mouse and use the left and right buttons. The desktop player releases the mouse when paused.
 
 - **Gun check** — Shoot the diamonds, then hold the sight in the launch ring. These are bonus points. The first Raider is worth 1,000.
-- **Select altitude** — Up chooses SKY and saves fuel. Down chooses GROUND and adds 2,500 points per successful landing on that route.
+- **[Select altitude](docs/flight/altitude.png)** — Up chooses SKY and saves fuel. Down chooses GROUND and adds 2,500 points per successful landing on that route.
 - **Raiders** — Point at the amber lead mark before the ship arrives. Hold the trigger as the sight turns green. Each Raider hit restores four fuel units. Each escape costs four. Turbo costs three and widens the sight.
 - **Docking** — Stay inside the moving blue ring until it fills. Three of five rings secure a landing. The last wave has a four-ring escort pass before the actual landing.
-- **High scores** — After a new best, press X and shoot three initials. Shoot the dash to erase. Each mission keeps its best until the program closes.
+- **[High scores](docs/flight/debrief.png)** — After a new best, press X and shoot three initials. Shoot the dash to erase. Each mission keeps its best until the program closes.
 
 The first three courses fly one, two and three waves. Flight Test's PRO is a three-wave accuracy challenge with tighter tolerances. [What differs from the prototype](docs/sources.md#flight-test-rules)
 
@@ -81,8 +101,14 @@ py -3.13 -B galactica.py --cabinet '..\prototypes'
 
 Both paths support `--mouse`, `--fullscreen` and `--quiet`. The desktop player also accepts `--first` and `--audio-ms` for [transfer alignment](docs/video.md#alignment). See [testing and building the launcher](docs/verification.md).
 
+## Launchers and project tracking
+
+The [Windows profile](frontends/windows.json) names the ZIP, SHA-256, executable and argument lists for both modes. Extract the whole ZIP. A front end can append each list to `command`, replacing `{roms}` and `{cabinet}` with folder paths and `{video}` with the recording path. Use one argument per entry. Ask before running the optional runtime installer.
+
+The [recomp.board manifest](.recomp.json) describes Desktop as a [port by rewrite](https://recomp.fyi/#rules). Its timing and flight logic run in Python and Lua. The separate Cabinet option runs the original 6809 code under MAME. Neither path uses a static recompiler.
+
 ## Credits
 
 Thanks to **Dutchman2000** for preserving the build, **ScottithGames** for documenting the disc and **Red** for the cabinet driver, picture research and disc builder. Flight Test was developed by Coda with Andrei at [CodaLilitari](https://github.com/CodaLilitari). See [sources and acknowledgments](docs/sources.md).
 
-[Apache 2.0](LICENSE) covers the original project code. Game names identify the compatible software. Original programs, film, audio and artwork remain with their owners. This is an independent preservation project.
+[Apache 2.0](LICENSE) covers the original project code. Game names identify the compatible software. The gameplay stills document the player. The original programs, film, audio and artwork shown remain with their owners. This is an independent preservation project.

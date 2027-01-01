@@ -38,6 +38,22 @@ The following are scripted cabinet runs with Red's v0.5.0 build and an existing 
 - **Video recipes** — The two main 2× routes were tested with 36-picture previews. Two full-length faithful exports retained all 20,949 picture times and the times and contents of all 30,108 AAC packets. See the [full comparison](video.md#check-a-full-copy). A gapped source was rejected. The cabinet trials used an existing disc. Only the Desktop transfers were rebuilt.
 - **Limits** — These runs used software input and headless or dummy devices. A physical yoke, an original cabinet, analog output and cross-platform desktop play remain unverified. Direct and cabinet clocks need not agree on every field.
 
+## One pass, two outcomes
+
+We ran the Windows 0.2.1 Desktop player with a scripted pilot, the faithful 2× recording and a 1024 × 768 display. We saved the pilot’s inputs on the 9,000-mile ground route. On the second run we replayed those inputs with the trigger released for the first Raider pass. The stick and boost commands stayed the same. The crosshair coordinates matched throughout the comparison.
+
+| Flight update | Trigger released | Firing on target |
+| ---: | ---: | ---: |
+| 1,776 | 3,039 | 3,039 |
+| 1,777 | 3,040 | 3,070 |
+| 1,789 | [3,046](flight/escape.png) | [3,076](flight/impact.png) |
+| 1,826 | 3,154 | 3,184 |
+| 1,827 | 3,155 | 3,155 |
+
+Updates count from zero. The two other columns are disc picture numbers, starting at one. For 50 updates, or 25 distinct pictures, the hit request stayed exactly 30 pictures ahead. The disc stores this part of the fight in groups of four 30-picture strips. Moving one strip over selects the matching moment in a different take. See [the disc layout](../flight/film.lua), [target windows](../flight/tracks.lua) and [picture selection](../flight/sortie.lua).
+
+The [mission log](flight/debrief.png) comes from the firing run. The pilot hit all 48 Raiders, filled 15 landing rings and four escort rings, and docked three times for 141,250 points. The pilot could read target coordinates. We repeated the captures and compared the PNG files byte for byte. These results describe the new rules in Flight Test.
+
 ## Flight panel checks
 
 I rendered the Windows controls offscreen at 840 × 558, 1120 × 744, 1680 × 1116 and 2240 × 1488. I also created a native window on a 1280 × 720 work area and checked that the controls fit. These are layout checks. The larger sizes simulate the display scale.
