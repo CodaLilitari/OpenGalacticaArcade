@@ -34,7 +34,7 @@ Watch the crosshair. It stays in exactly the same place in these two runs. Firin
 | --- | --- |
 | [![The Raider escapes above the sight. Fuel reads 65.](docs/flight/escape.png)](docs/flight/escape.png) | [![The Raider explodes at the sight. Fuel reads 73.](docs/flight/impact.png)](docs/flight/impact.png) |
 
-[How we checked the two takes](docs/verification.md#one-pass-two-outcomes) · [Prototype and flight rules](docs/sources.md#flight-test-rules)
+[Switch between both takes in the flight log](https://richard-pemberton-research.darkahn.chatgpt.site/research/battlestar-galactica-flight-test#first-pass) · [How we checked the two takes](docs/verification.md#one-pass-two-outcomes) · [Prototype and flight rules](docs/sources.md#flight-test-rules)
 
 ### At the flight panel
 
