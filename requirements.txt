@@ -1,0 +1,4 @@
+# Direct player only. Cabinet mode uses the standard library.
+av==18.1.1
+lupa==2.9
+pygame-ce==2.5.9

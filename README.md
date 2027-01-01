@@ -1,0 +1,74 @@
+# OpenGalacticaArcade
+
+**Flight Test** is a playable interpretation of Atari's unfinished July 1984 *Battlestar Galactica* conversion for *Fire Fox*. Fly a Viper, pick a high or low approach, shoot the marked Raiders and bring the ship home. A hit switches to the matching explosion photographed on the disc.
+
+Bring **your own July game image and full interleaved recording**. The project includes no ROMs, footage, music, extracted artwork or media downloader. It adds new flight rules, instruments and scoring. It makes no claim that Atari finished this version.
+
+[Windows x64 download](https://github.com/CodaLilitari/OpenGalacticaArcade/releases/latest/download/OpenGalacticaArcade-Windows-x64.zip) · [Release notes and checksums](https://github.com/CodaLilitari/OpenGalacticaArcade/releases/latest) · [Picture and sound recipes](docs/video.md) · [Research and credits](docs/sources.md)
+
+## Get airborne
+
+1. Extract the entire Windows ZIP. Run `OpenGalacticaArcade.exe`. The launcher is unsigned. The first run asks before installing a private, checksum-verified player runtime from Python.org and PyPI. Allow about 52 MiB of downloads and 200 MiB of free space. Later play works offline.
+2. Choose **Desktop** for direct playback. Point the first chooser at `bsgalac.zip` and the second at the complete video. Keep the shared `firefox.zip` beside the game ZIP if you have the split set. Leave both archives zipped.
+3. Choose **Check files** and then **Launch**. Start with **1** and **Space**. Press **H** on the mission screen for instructions.
+
+Already running Red's cabinet build? Choose **Cabinet**, point the chooser at `prototypes.exe` and launch. This uses the recording you already converted to `roms/bsgalac/bsgalac.chd`. See [cabinet setup](docs/sources.md#cabinet-setup).
+
+| | Desktop | Cabinet |
+| --- | --- | --- |
+| Playback | MP4, MOV, MKV or M4V, 30000/1001 progressive | Red's `bsgalac` MAME build and a rebuilt disc |
+| Game image | 19 chips checked, lettering read from your dumps | Same checks, original cabinet program running |
+| Flight | New clock and approximate fuel use | The 6809 advances the mission and consumes fuel |
+| Sound | Selected film audio and two synthesized effects | Disc audio and the emulated sound board |
+
+A gameplay capture, a trailer or a movie edited into one continuous flight will fail the disc checks. You do **not** need the *Fire Fox* movie, its CHD or a video upscaler. Both players run the same [flight rules](flight/sortie.lua).
+
+## Pilot's card
+
+| Control | Action |
+| --- | --- |
+| 1, 2, 3, 4 or steer | Select 3,000 miles, 6,000 miles, 9,000 miles or PRO |
+| Space or Ctrl | Start, hold to fire, confirm a letter or return from results |
+| Arrows or WASD | Move the sight. Hold left Shift for fine aim |
+| X | Turbo in flight, high scores on the menu, initials after a new high score |
+| H | Show or hide instructions at mission select |
+| P / Esc | Pause or quit |
+| Hold R | Abandon a flight and return to mission select |
+| F11 | Toggle full screen in the desktop player |
+
+The first joystick's two axes steer. Buttons 1 and 2 fire and boost. With mouse steering enabled, move the mouse and use the left and right buttons. The desktop player releases the mouse when paused.
+
+- **Gun check** — Shoot the diamonds, then hold the sight in the launch ring. These are bonus points. The first Raider is worth 1,000.
+- **Select altitude** — Up chooses SKY and saves fuel. Down chooses GROUND and adds 2,500 points per successful landing on that route.
+- **Raiders** — Point at the amber lead mark before the ship arrives. Hold the trigger as the sight turns green. Each Raider hit restores four fuel units. Each escape costs four. Turbo costs three and widens the sight.
+- **Docking** — Stay inside the moving blue ring until it fills. Three of five rings secure a landing. The last wave has a four-ring escort pass before the actual landing.
+- **High scores** — After a new best, press X and shoot three initials. Shoot the dash to erase. Each mission keeps its best until the program closes.
+
+The first three courses fly one, two and three waves. Flight Test's PRO is a three-wave accuracy challenge with tighter tolerances. [What differs from the prototype](docs/sources.md#flight-test-rules)
+
+## Run from source
+
+Python 3.13 is the tested version. Keep the environment, media and working files outside this checkout. From the project directory in PowerShell, substitute paths to your own files.
+
+```powershell
+py -3.13 -m venv ..\oga-env
+$py = '..\oga-env\Scripts\python.exe'
+& $py -m pip install -r requirements.txt
+& $py -B galactica.py --roms '..\roms' --video '..\transfer.mp4' --check
+& $py -B galactica.py --roms '..\roms' --video '..\transfer.mp4'
+```
+
+For cabinet-only play on Windows, Python's standard library is sufficient. The launcher is optional.
+
+```powershell
+py -3.13 -B galactica.py --cabinet '..\prototypes' --check
+py -3.13 -B galactica.py --cabinet '..\prototypes'
+```
+
+Both paths support `--mouse`, `--fullscreen` and `--quiet`. The desktop player also accepts `--first` and `--audio-ms` for [transfer alignment](docs/video.md#alignment). See [testing and building the launcher](docs/verification.md).
+
+## Credits
+
+Thanks to **Dutchman2000** for preserving the build, **ScottithGames** for documenting the disc and **Red** for the cabinet driver, picture research and disc builder. Flight Test was developed by Coda with Andrei at [CodaLilitari](https://github.com/CodaLilitari). See [sources and acknowledgments](docs/sources.md).
+
+[Apache 2.0](LICENSE) covers the original project code. Game names identify the compatible software. Original programs, film, audio and artwork remain with their owners. This is an independent preservation project.

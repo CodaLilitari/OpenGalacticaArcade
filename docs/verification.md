@@ -1,0 +1,53 @@
+# Checks and builds
+
+## Run the checks
+
+From the repository root with the desktop dependencies installed, run
+
+```powershell
+python -B -m unittest discover -s tests -v
+```
+
+The ordinary tests need no game files. They use blank buffers below the launcher's image checks, synthetic archive entries and a digital pilot that reads the previous update. They cover all courses, fuel exhaustion, a failed approach, reset, entering initials, strip addressing, cut alignment and rejection of bad inputs.
+
+One additional test can decode the whole 9,000-mile run from your own files without opening a window or writing captures. Set these variables only in the test shell. Leave them unset for the media-free tests.
+
+```powershell
+$env:OGA_TEST_ROMS = (Resolve-Path ..\roms).Path
+$env:OGA_TEST_VIDEO = (Resolve-Path ..\transfer.mp4).Path
+python -B -m unittest discover -s tests -v
+```
+
+You can set `OGA_TEST_FIRST` for a known frame offset. For an independent reference check, run `python -B tools/lettering.py ..\roms` with both cabinet sets present.
+
+## What was tested on Windows
+
+The following are scripted cabinet runs with Red's v0.5.0 build and an existing 2× CHD. The pilots supplied steering, selection, boost and trigger inputs. They could read the target coordinates. They were testing the flight rules and the machine's response, so these are not human records or difficulty ratings.
+
+| Mission | Route | Raiders | Rings | Landings | Score |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 3,000 miles | Sky | 19 | 5 | 1 | 48,250 |
+| 6,000 miles | Sky | 36 | 10 | 2 | 95,750 |
+| 9,000 miles | Ground | 48 | 19 | 3 | 141,250 |
+| PRO | Sky | 48 | 19 | 3 | 133,750 |
+
+- **Disc feedback** — At eight pictures into an impact interval, the script sampled the number reported by the cabinet. All 300 sampled updates across these runs pointed to the paired hit take, within two pictures of the clock. A single impact can produce more than one sampled update.
+- **Sound board** — In the 9,000-mile run the audio CPU read 88 requests for each of `0x32` and `0x33`, and 48 for `0x2A`. These counts show command delivery. They do not measure the loudspeaker output.
+- **Recovery** — One cabinet session missed all five rings at 43,250 points, ran out of fuel after 13 escapes on a second attempt, restarted the hard course during combat, then scored another hit on the first course. The 43,250 best survived all three restarts.
+- **Desktop** — An accelerated local flight decoded picture changes from the original 640 × 480 transfer, checked the requested timestamps and finished at 141,250. A separate real-time test used scripted SDL input to select the hard mission, pause, resume, score the first hit and restart.
+- **Video recipes** — The two main 2× routes were tested with 36-picture previews. A complete 404-frame test clip retained all video timestamps and the 580 AAC packets' presentation times and payloads. A gapped source was rejected. The cabinet trials used an existing disc. No new full-length 2× disc was made for this release.
+- **Limits** — These runs used software input and headless or dummy devices. A physical yoke, an original cabinet, analog output and cross-platform desktop play remain unverified. Direct and cabinet clocks need not agree on every field.
+
+## Build the Windows launcher
+
+The GUI targets x64 Windows and .NET Framework 4.8. It can be built using the framework compiler without a separate SDK. Use a new path outside the checkout.
+
+```powershell
+.\windows\build.ps1 -OutputDirectory ..\oga-build
+```
+
+Place the executable beside `galactica.py` in a clean export of the source tree, with the Python modules and `flight` subfolder intact. Start it from that folder. Windows packages consist of the source export and this executable. No Python or third-party binaries are stored in the ZIP.
+
+The optional launcher obtains [Python 3.13.17 embeddable x64](https://www.python.org/downloads/release/python-31317/) and three binary wheels. [Runtime.cs](../windows/Runtime.cs) pins all URLs and SHA-256 values. Each download is checked before unpacking into a private staging folder. The GUI prompts first. Calling `OpenGalacticaArcade.exe --install-runtime` explicitly requests this setup from the command line.
+
+The alternative is to use your own Python environment and the commands in the [README](../README.md). Neither route obtains game media. The optional video tools run in a separate environment.

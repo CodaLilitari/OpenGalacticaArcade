@@ -1,0 +1,27 @@
+"""Identities for the July cabinet, in the order of the bsgalac ROM regions.
+
+Size and SHA-1 identify existing dumps. This file contains no ROM payload.
+See docs/sources.md for the driver and set revision.
+"""
+
+CHIPS = {
+    "bsg_8b.bin": (16384, "ed227fe2ca3bddba0d150b9e607c6a088723d555"),
+    "bsg_7b.bin": (16384, "dbc9a2b3bd46ea0519d15e583497d1975db820cf"),
+    "bsg_6b.bin": (16384, "07373dda37b8b9f999a99d18abb998195e8e7bb6"),
+    "136026.201": (16384, "4d3502cbde3116588ed944bf1750bab50e4c813c"),
+    "bsg_4a.bin": (16384, "958a9d28e8a91b9dd44b9f3bd441c3dec107d348"),
+    "136026.127": (8192, "79f6c8c1d00684d7143b2d33a5669bdf5cd01e96"),
+    "136026.128": (8192, "e8f2983a7e612e1a050a3c0b9f19b1077de4c146"),
+    "136026.214": (16384, "62c7a1fee675fa3f9125f8e208b8207f0ce28bbe"),
+    "136026.125": (8192, "f899174f55cd4a24a3be4a0f4bb44d3e8e938586"),
+    "136026.124": (16384, "df35fd9267d966ab379c2f78ed418f4606741b28"),
+    "136026.123": (16384, "559907651bb425e26a834b467959b15092d23d27"),
+    "136026.118": (16384, "7aa599f428112fff4bfedf63fafc22f19fa66546"),
+    "136026.122": (16384, "59cbd585028bb634034a9dfd552275bd41f01989"),
+    "136026.117": (16384, "4219ff7cd444ad11e4cb9f1c30ac15fe0cfc5a17"),
+    "136026.121": (16384, "fa0e24e911b233e9644d7794ba03f76bfd39aa8c"),
+    "136026.116": (16384, "de5fdf82a615625aa77b39e035b4206216faaf9c"),
+    "136026.120": (16384, "b6d0c0af0a8f55e728cd0f4c3222745eefd57f50"),
+    "136026.115": (16384, "1845888d07162ae915364a2a91294731f1c5b3bd"),
+    "136026.119": (16384, "a032209a209f51d34360d5c7ad32ec62150158d2"),
+}
