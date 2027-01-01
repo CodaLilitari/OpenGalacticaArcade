@@ -197,6 +197,39 @@ class RecordingTest(unittest.TestCase):
 
 
 class InputTest(unittest.TestCase):
+    def test_dim_neutral_bars(self):
+        """The first two steps above video black should survive display conversion."""
+        import av
+
+        from monitor import display_frame
+
+        levels = (16, 17, 18, 19, 20, 21, 22, 23, 32, 48, 64, 80, 112, 156, 200, 235)
+        frame = av.VideoFrame(640, 32, "yuv420p")
+        frame.colorspace = 1  # BT.709
+        frame.color_range = 1  # video range
+        y, u, v = frame.planes
+        bars = b"".join(bytes([level]) * 40 for level in levels)
+        y.update(bars.ljust(y.line_size, b"\x10") * frame.height)
+        for plane in (u, v):
+            plane.update(b"\x80" * plane.buffer_size)
+        for width in (640, 832, 1280):
+            with self.subTest(width=width):
+                view = display_frame(frame, width, width // 20)
+                pixels = bytes(view.planes[0])
+                row = (view.height // 2) * view.planes[0].line_size
+                values = []
+                for i, level in enumerate(levels):
+                    at = row + 4 * ((2 * i + 1) * width // 32)
+                    b, g, r, alpha = pixels[at : at + 4]
+                    self.assertEqual(alpha, 255)
+                    if level <= 18:
+                        self.assertEqual((r, g, b), (level - 16,) * 3)
+                    target = round((level - 16) * 255 / 219)
+                    for channel in (b, g, r):
+                        self.assertLessEqual(abs(channel - target), 1)
+                    values.append(g)
+                self.assertTrue(all(a < b for a, b in zip(values, values[1:])), values)
+
     def test_archive_validation(self):
         def identity(data):
             return len(data), hashlib.sha1(data, usedforsecurity=False).hexdigest()

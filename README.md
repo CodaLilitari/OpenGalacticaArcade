@@ -20,7 +20,13 @@ Already running Red's cabinet build? Choose **Cabinet** and select `prototypes.e
 
 You can drop a recording and `bsgalac.zip` onto the panel together. A split set can include `firefox.zip` from the same folder. Green lamps beside the files mean they were found. **Check files** verifies the chips and the recording or disc layout. The lower display reads **READY TO LAUNCH** when the checks pass.
 
-Press **F1** for the Pilot's Guide, **F5** to check files or **Enter** to launch. **Tab** moves between controls and **Space** operates the selected button. **Ctrl+O** opens the file picker. **Ctrl+V** accepts a local path. After a check or a flight the launcher remembers the media for each mode and your steering, display and sound settings.
+Press **F1** for the Pilot's Guide, **F5** to check files or **Enter** to launch. The guide follows your choice of steering. **Tab** moves between controls and **Space** operates the selected button. **Ctrl+O** opens the file picker. **Ctrl+V** accepts a local path. After a check or a flight the launcher remembers the media for each mode and your steering, display and sound settings.
+
+### Compare two recordings
+
+In Desktop mode, select your original recording. Press **F6** or **Shift-click** the recording to add a second version from any folder, such as a [2× transfer](docs/video.md). You can also drop both recordings onto the panel together. The file beside **Disc recording** will play. The **Switch to** button underneath names the alternate.
+
+Press **F6** again to switch before launch. Check each recording separately. The launcher keeps the second path in `alternate-video.txt` alongside `choices.txt`. To return to one recording, select it on its own and run **Check files**.
 
 | | Desktop | Cabinet |
 | --- | --- | --- |

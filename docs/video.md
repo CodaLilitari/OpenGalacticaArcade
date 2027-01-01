@@ -67,18 +67,47 @@ The following command emits numbers only. Omit `--ncnn` to compare the two CPU p
 & $videoPy tools\compare.py ..\transfer.mp4 --ncnn $model --scratch ..\scratch
 ```
 
-We set the parameters on 42 exploratory pictures, then tested 36 different pictures in twelve consecutive triplets. [compare.py](../tools/compare.py) lists all the test positions. It reduces each 704 × 480 reference to 352 × 240 by area, enlarges it back and compares against the held-out reference before encoding.
+We set the parameters on 42 exploratory pictures, then tested 36 different pictures in twelve consecutive triplets. [compare.py](../tools/compare.py) lists all the test positions. It reduces each 704 × 480 reference to 352 × 240 by area, enlarges it back and compares against the held-out reference before encoding. We ran all four comparisons again with the updated color conversion in 0.2.1.
 
 | Method | RGB error ↓ | Edge error ↓ | Change error ↓ | PSNR in dB ↑ |
 | --- | ---: | ---: | ---: | ---: |
-| Lanczos | 0.4234 | 6.3335 | **0.3992** | 48.1958 |
-| Faithful | **0.4116** | 4.7975 | 0.3994 | **48.6537** |
-| Neural | 2.1965 | 12.4650 | 1.3243 | 36.3108 |
-| Hybrid | 0.4141 | **4.3637** | 0.4035 | 48.6473 |
+| Lanczos | 0.3941 | 6.2306 | 0.3954 | 48.7772 |
+| Faithful | **0.3784** | 4.6460 | **0.3934** | **49.3150** |
+| Neural | 2.2563 | 12.3213 | 1.3585 | 36.3566 |
+| Hybrid | 0.3829 | **4.2133** | 0.3983 | 49.2679 |
 
 Errors are mean absolute differences in 8-bit RGB levels. Edge pixels have absolute 3 × 3 grayscale Laplacian above 70 in the reference. Change error compares consecutive frame differences within each triplet, across 24 pairs. PSNR is averaged over pictures.
 
 **Use faithful first.** It preserves the low-resolution signal closely and needs no separate model. Hybrid did best on edges in this sample. The dark backgrounds make whole-picture errors small. This experiment measures recovery of known detail at reduced scale. It cannot tell us which new detail at 960 lines was on the original disc. The neural column measures the model stage, not the complete output of Red's CHD builder.
+
+## Checking the black level
+
+The previous table starts after the conversion to RGB. A separate test caught a color shift in that first step. At 832 pixels wide, the Desktop player displayed three neutral bars at video levels 16, 17 and 18 as RGB (0,0,0), (1,0,1) and (2,0,2). Green stayed at zero. Both the player and the recipe now request [full chroma interpolation and accurate rounding](https://ffmpeg.org/ffmpeg-scaler.html). The same test now gives (0,0,0), (1,1,1) and (2,2,2). There is no global brightness adjustment.
+
+For a second check, I encoded frames 2,696 through 2,719 of the 640 × 480 transfer with both versions of the faithful recipe. I averaged each decoded luma plane down to 64 × 48 cells, then compared corresponding cells with the input. Mean absolute error dropped from 1.6897 to 0.0201 in 8-bit video levels. This measures broad brightness changes. It cannot establish the identity of individual stars.
+
+An original recording works directly with the patched Desktop player. If you want the correction in a previously enlarged file, run the recipe again on the original transfer.
+
+## Check a full copy
+
+For the limited-range BT.709 YUV420P recording used here, run the following after the export. This reads both files in full. It leaves them in place and writes no captures.
+
+```powershell
+& $videoPy tools\check_transfer.py ..\transfer.mp4 ..\flight-2x.mp4
+```
+
+[check_transfer.py](../tools/check_transfer.py) expects the recipe's 1408 × 960 output with 10∶11 pixels for a 4∶3 display. It pairs decoded pictures in presentation order and checks the first audio track packet by packet. A packet's time and the SHA-256 of its compressed data are checked separately. Two zero audio counts mean that both files are silent.
+
+The report gives maximum picture drift in milliseconds and mean brightness error on a 64 × 48 grid. The worst frame index counts from zero. Exit code 1 means the files could not be compared. Code 2 flags a difference in timing or audio, including small container rounding differences. Inspect the report before drawing conclusions. Matching timestamps alone cannot prove that the correct takes are present.
+
+I ran the check on two full-length faithful exports of the same recording. Both preserved all 20,949 picture timestamps and the times and contents of all 30,108 AAC packets. The brightness check showed a tradeoff on a brief green flash.
+
+| Faithful recipe | Mean absolute luma error | Largest single-picture mean error | Picture index |
+| --- | ---: | ---: | ---: |
+| 0.2.0 | 1.6684 | 1.9759 | 20,849 |
+| 0.2.1 | 0.0513 | 2.3496 | 54 |
+
+The new export tracked the original more closely on average. Its largest error occurred on a saturated green frame. Most of that frame would need a negative red value in RGB, so clipping during conversion is a likely explanation. Keep the original recording for comparison. On the Desktop tab, use **F6** to switch before launch.
 
 ## Make a cabinet disc
 

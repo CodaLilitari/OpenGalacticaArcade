@@ -5,6 +5,23 @@ from __future__ import annotations
 from functools import lru_cache
 
 import pygame as pg
+from av.video.reformatter import Interpolation
+
+
+def display_frame(frame, width, height):
+    """Convert a film frame to four-byte BGRA for the SDL surface."""
+    options = {"src_colorspace": "ITU709"} if frame.colorspace == 1 else {}
+    # The fast YUV path can keep green at zero for video levels 16 to 18.
+    # Use full chroma interpolation and round the conversion.
+    return frame.reformat(
+        width=width,
+        height=height,
+        format="bgra",
+        interpolation=(
+            Interpolation.BICUBIC | Interpolation.FULL_CHR_H_INT | Interpolation.ACCURATE_RND
+        ),
+        **options,
+    )
 
 
 @lru_cache(maxsize=96)
@@ -52,18 +69,7 @@ class Monitor:
             self.screen.fill((0, 0, 0))
             return
         if self.picture != picture:
-            # Let the decoder honour the recording's matrix, including BT.709.
-            # A 32-bit surface keeps SDL pitches aligned for arbitrary sizes.
-            options = {}
-            if frame.colorspace == 1:
-                options["src_colorspace"] = "ITU709"
-            f = frame.reformat(
-                width=self.viewport.w,
-                height=self.viewport.h,
-                format="bgra",
-                interpolation="BICUBIC",
-                **options,
-            )
+            f = display_frame(frame, self.viewport.w, self.viewport.h)
             plane = f.planes[0]
             raw = pg.image.frombuffer(plane, (plane.line_size // 4, f.height), "BGRA")
             # Copy before the decoder can release the AVFrame. The fourth

@@ -4,7 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace OpenGalacticaArcade {
-    internal enum KeyFace { Tab, Selector, Switch, Test, Launch }
+    internal enum KeyFace { Tab, Selector, Switch, Test, Launch, Swap }
     internal enum Mark { Monitor, Arcade, Guide, Chip, Film, Disc, Stick, Sound, Scope, Arrow }
 
     // Real button semantics and focus navigation, with painted key caps.
@@ -165,6 +165,19 @@ namespace OpenGalacticaArcade {
                 Color tone=lit?Paper:(hot?Snow:Smoke);
                 Symbol(g,key.Mark,mid-n/2-10,h/2+(down?1:0),.68f,lit?Gold:tone);
                 Engrave(g,key.Text,mid+20,h/2+(down?2:0),18,13,tone);
+                return;
+            }
+            if (key.Face==KeyFace.Swap) {
+                g.Clear(C(0x0b1420));
+                int y=down?2:0;
+                SteelKey(g,1,y+1,180,h-3-y,false,hot);
+                Color tone=hot?Gold:Ice;
+                Line(g,tone,2,29,13+y,53,13+y,48,9+y);
+                Line(g,tone,2,53,22+y,29,22+y,34,26+y);
+                Text(g,"F6  "+key.Text,14,hot?Paper:Snow,60,y-1,112,h,
+                     StringAlignment.Center,"Arial",FontStyle.Bold);
+                Text(g,key.Detail,15,hot?Paper:Smoke,196,0,w-209,h,
+                     StringAlignment.Near,"Consolas");
                 return;
             }
             if (key.Face==KeyFace.Selector) {

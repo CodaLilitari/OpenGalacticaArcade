@@ -4,10 +4,11 @@ using System.Drawing.Drawing2D;
 
 namespace OpenGalacticaArcade {
     internal static partial class Art {
-        internal static void Instruments(Graphics g, bool guide, bool cabinet, bool chosen, string label,
+        internal static void Instruments(Graphics g, bool guide, bool mouse, bool cabinet,
+                                         bool pair, bool chosen, string label,
                                          string message, Color lamp) {
             if (guide) {
-                Handbook(g);
+                Handbook(g,mouse);
             } else {
                 Heading(g,cabinet?"CABINET FILES":"FLIGHT MEDIA",24,617);
                 Heading(g,"FLIGHT OPTIONS",656,440);
@@ -22,10 +23,14 @@ namespace OpenGalacticaArcade {
                         Line(g,C(0x060d14),1,689,y+34,1063,y+34);
                     }
                 }
-                string hint=chosen ? "F1    Pilot's guide          F5    Check files          Enter    Launch" :
-                    (cabinet ? @"Keep bsgalac.chd in the driver's roms\bsgalac folder." :
-                    "Select your files above or drop them here.");
-                Text(g,hint,15,Smoke,53,562,559,24,StringAlignment.Center);
+                string hint;
+                if (cabinet)
+                    hint=chosen ? "F1    Pilot's guide          F5    Check files          Enter    Launch" :
+                         @"Keep bsgalac.chd in the driver's roms\bsgalac folder.";
+                else
+                    hint=chosen ? "F1   Guide       F5   Check files       F6   Add version       Enter   Launch" :
+                         "Select your files above or drop them here.";
+                if (!pair) Text(g,hint,15,Smoke,53,562,559,24,StringAlignment.Center);
             }
             // A fixed status glass. Long diagnostics go in a separate dialog.
             Plate(g,49,638,490,70,7,0x364a57,0x02090c);
@@ -37,12 +42,18 @@ namespace OpenGalacticaArcade {
             Text(g,message,15,Smoke,68,673,454,25);
         }
 
-        static void Handbook(Graphics g) {
+        static void Handbook(Graphics g, bool mouse) {
             Heading(g,"PILOT CONTROLS",24,617);
             Heading(g,"MISSION ORDERS",656,440);
             string[] keys={"1   2   3   4","ARROWS   /   WASD","SPACE   /   CTRL","X","P   /   ESC","HOLD   R"};
             string[] action={"Select a mission","Steer the sight. Shift for fine aim","Start or fire. Hold to keep firing",
                              "Turbo boost or enter initials","Pause or leave the game","Return to mission select"};
+            if (mouse) {
+                keys[1]="MOVE MOUSE";
+                keys[2]="LEFT BUTTON";
+                keys[3]="RIGHT BUTTON";
+                action[1]="Aim at the amber lead mark";
+            }
             for (int i=0;i<keys.Length;i++) {
                 int y=382+i*34;
                 Plate(g,58,y,180,27,4,0x485869,0x293849,0x142333);

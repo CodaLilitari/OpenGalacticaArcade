@@ -36,6 +36,7 @@
 *.log
 *.ini
 choices.txt
+alternate-video.txt
 .env
 .venv/
 __pycache__/

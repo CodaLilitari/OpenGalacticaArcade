@@ -17,7 +17,9 @@ import numpy as np
 
 cv2.setNumThreads(2)
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
-FILTER = "scale=704:480:flags=lanczos,format=rgb24"
+# Keep dim stars above black in the YUV to RGB conversion. Apply once, before
+# the 2x filters. compare.py uses this same path to prepare its references.
+FILTER = "scale=704:480:flags=lanczos+accurate_rnd+full_chroma_int,format=rgb24"
 FORMAT = "30000/1001"
 MODEL = "realesr-animevideov3"
 
@@ -44,7 +46,11 @@ def restore(frame, model=None):
         candidate += (model.astype(np.float32) - candidate) * weight[..., None]
     reduced = cv2.resize(candidate, (frame.shape[1], frame.shape[0]), interpolation=cv2.INTER_AREA)
     candidate += twice(frame.astype(np.float32) - reduced, cv2.INTER_CUBIC)
-    return np.clip(np.rint(candidate), 0, 255).astype(np.uint8)
+    # Reuse the working surface instead of allocating two more full RGB
+    # float buffers for every picture.
+    np.rint(candidate, out=candidate)
+    np.clip(candidate, 0, 255, out=candidate)
+    return candidate.astype(np.uint8)
 
 
 def external(path: str) -> Path:
@@ -265,7 +271,7 @@ def process(args):
 
             def emit():
                 for picture in run_batch(batch, args.mode, args.ncnn, args.scratch):
-                    enc.stdin.write(picture.tobytes())
+                    enc.stdin.write(memoryview(picture).cast("B"))
                 batch.clear()
 
             for image in read_frames(dec.stdout):

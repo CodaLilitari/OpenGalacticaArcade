@@ -9,21 +9,28 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("OpenGalacticaArcade")]
 [assembly: System.Reflection.AssemblyDescription("Flight Test")]
 [assembly: System.Reflection.AssemblyProduct("OpenGalacticaArcade")]
-[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.2.1.0")]
 
 namespace OpenGalacticaArcade {
     sealed class Start : Form {
         readonly string config = Path.Combine(Runtime.Home, "choices.txt");
         readonly PanelKey[] pages = new PanelKey[3], switches = new PanelKey[6];
         readonly List<PanelKey> deck = new List<PanelKey>();
-        readonly PanelKey file, film, check, play;
+        readonly PanelKey file, film, swap, check, play;
         readonly Bitmap background;
         readonly Icon badge;
         readonly float sx, sy;
         readonly ToolTip help = new ToolTip();
         readonly Timer lights = new Timer { Interval=54 };
         int step;
-        string driverPath = "", romPath = "", videoPath = "";
+        string driverPath = "", romPath = "", videoPath = "", alternate = "";
+        bool changedPair;
+        string AlternateFile {
+            get { return Path.Combine(Path.GetDirectoryName(config),"alternate-video.txt"); }
+        }
+        bool CanSwap {
+            get { return !cabinet && !guide && alternate.Length!=0; }
+        }
         string report = "", detail = "";
         Color lamp = Art.Gold;
         bool cabinet, guide, waiting, mouse, quiet, full;
@@ -96,7 +103,9 @@ namespace OpenGalacticaArcade {
             pages[2]=AddKey(KeyFace.Tab,Mark.Guide,671,256,336,50,"PILOT'S GUIDE",()=>Page(2));
 
             file=AddKey(KeyFace.Selector,Mark.Chip,53,381,559,80,"Game image",()=>Pick(false));
-            film=AddKey(KeyFace.Selector,Mark.Film,53,472,559,80,"Disc recording",()=>Pick(true));
+            film=AddKey(KeyFace.Selector,Mark.Film,53,472,559,80,"Disc recording",
+                        ()=>Pick(true,ModifierKeys==Keys.Shift));
+            swap=AddKey(KeyFace.Swap,Mark.Film,53,556,559,37,"SWITCH TO",Swap);
             string[] values={"KEYS + STICK","MOUSE","WINDOW","FULL SCREEN","ON","OFF"};
             string[] groups={"Steering","Display","Sound"};
             for (int i=0;i<6;i++) {
@@ -165,7 +174,7 @@ namespace OpenGalacticaArcade {
             e.Graphics.ScaleTransform(sx,sy);
             if (e.ClipRectangle.Top<250*sy) Art.Beacons(e.Graphics,step);
             if (e.ClipRectangle.Bottom>310*sy)
-                Art.Instruments(e.Graphics,guide,cabinet,file!=null && film!=null &&
+                Art.Instruments(e.Graphics,guide,mouse,cabinet,CanSwap,file!=null && film!=null &&
                                 file.Present && film.Present,report,detail,lamp);
             e.Graphics.Restore(state);
         }
@@ -190,11 +199,27 @@ namespace OpenGalacticaArcade {
             quiet=lines[4]=="1";
             full=lines[5]=="1";
             cabinet=lines[6]=="1";
+            alternate="";
+            changedPair=false;
+            if (File.Exists(AlternateFile)) {
+                string other=File.ReadAllText(AlternateFile).Trim();
+                if (File.Exists(other) && IsRecording(other) &&
+                    !other.Equals(videoPath,StringComparison.OrdinalIgnoreCase)) {
+                    if (File.Exists(videoPath)) alternate=other;
+                    else { videoPath=other; changedPair=true; }
+                }
+            }
         }
 
         void SaveChoices() {
             File.WriteAllLines(config,new[] { romPath,driverPath,videoPath,
                 mouse?"1":"0",quiet?"1":"0",full?"1":"0",cabinet?"1":"0" });
+            // Preserve the seven-line preferences read by earlier versions.
+            // Only a deliberate pair of recordings enables this extra slot.
+            if (changedPair) {
+                File.WriteAllText(AlternateFile,alternate);
+                changedPair=false;
+            }
         }
 
         static void SetKey(PanelKey key, bool value) {
@@ -226,6 +251,7 @@ namespace OpenGalacticaArcade {
 
         void ShowPage() {
             foreach (var k in deck) k.Visible=!guide;
+            swap.Visible=CanSwap;
             for (int i=0;i<3;i++) SetKey(pages[i],i==(guide?2:cabinet?1:0));
             Invalidate();
         }
@@ -241,6 +267,18 @@ namespace OpenGalacticaArcade {
             key.Invalidate();
         }
 
+        // Keep the suffix visible. Two transfers often differ only by a
+        // resolution or restoration tag at the very end of the filename.
+        static string VersionName(string path, string other) {
+            string name=Path.GetFileName(path);
+            if (path.Length!=0 && name.Equals(Path.GetFileName(other),StringComparison.OrdinalIgnoreCase))
+                name=Path.GetFileName(Path.GetDirectoryName(path))+@"\"+name;
+            var value=new System.Globalization.StringInfo(name);
+            int n=value.LengthInTextElements;
+            return n<=41 ? name : value.SubstringByTextElements(0,23)+"\u2026"+
+                                  value.SubstringByTextElements(n-17);
+        }
+
         void RefreshFiles() {
             if (cabinet) {
                 string dir=driverPath;
@@ -253,6 +291,13 @@ namespace OpenGalacticaArcade {
                 Source(file,"Game image",Mark.Chip,romPath==""?"":Path.Combine(romPath,"bsgalac.zip"),
                        "bsgalac.zip  (+ firefox.zip if split)");
                 Source(film,"Disc recording",Mark.Film,videoPath,"MP4   MOV   M4V   MKV");
+                string tip="Select one or two versions. Shift-click to add one from another folder.";
+                help.SetToolTip(film,film.Present?videoPath+Environment.NewLine+tip:tip);
+                if (film.Present) film.Detail=VersionName(videoPath,alternate);
+                swap.Detail=VersionName(alternate,videoPath);
+                swap.AccessibleName="Switch to "+Path.GetFileName(alternate)+". F6.";
+                help.SetToolTip(swap,alternate);
+                swap.Invalidate();
             }
             ShowSwitches();
             ShowPage();
@@ -273,6 +318,8 @@ namespace OpenGalacticaArcade {
                 if (key==Keys.Escape) { Close(); return true; }
                 if (key==Keys.Enter) { Launch(false); return true; }
                 if (key==Keys.F5) { Launch(true); return true; }
+                if (key==Keys.F6 && CanSwap) { Swap(); return true; }
+                if (key==Keys.F6 && !guide && !cabinet && film.Present) { Pick(true,true); return true; }
                 if (key==(Keys.Control|Keys.O)) { Pick(file.Present && !film.Present); return true; }
                 if (key==(Keys.Control|Keys.V) && Clipboard.ContainsText()) {
                     string path=Clipboard.GetText().Trim().Trim('"');
@@ -284,15 +331,37 @@ namespace OpenGalacticaArcade {
             return base.ProcessCmdKey(ref msg,key);
         }
 
-        void Pick(bool second) {
+        void Pick(bool second, bool add=false) {
             using (var d=new OpenFileDialog()) {
+                add=add && second && !cabinet && File.Exists(videoPath);
+                d.Multiselect=!cabinet && second && !add;
                 d.Title=cabinet?(second?"Select bsgalac.chd":"Select prototypes.exe"):
-                                 (second?"Select the recording":"Select bsgalac.zip");
+                    (add?"Select the alternate recording":
+                    (second?"Select one or two recordings":"Select bsgalac.zip"));
                 d.Filter=cabinet?(second?"Rebuilt disc|bsgalac.chd":"Cabinet driver|prototypes.exe"):
                                  (second?"Video|*.mp4;*.m4v;*.mov;*.mkv":"Game image|bsgalac.zip");
                 d.RestoreDirectory=true;
-                if (d.ShowDialog(this)==DialogResult.OK) Import(new[]{d.FileName});
+                if (d.ShowDialog(this)==DialogResult.OK)
+                    Import(add?new[]{videoPath,d.FileName}:d.FileNames);
             }
+        }
+
+        static bool IsRecording(string path) {
+            string ext=Path.GetExtension(path).ToLowerInvariant();
+            return ext==".mp4" || ext==".mov" || ext==".m4v" || ext==".mkv";
+        }
+
+        void Swap() {
+            if (waiting || !CanSwap) return;
+            if (!File.Exists(alternate)) {
+                Status("RECORDING MISSING","Reselect the recordings to compare them.",Art.Red);
+                return;
+            }
+            string previous=videoPath;
+            videoPath=alternate;
+            alternate=File.Exists(previous)?previous:"";
+            changedPair=true;
+            RefreshFiles();
         }
 
         void Offer(object sender, DragEventArgs e) {
@@ -306,16 +375,15 @@ namespace OpenGalacticaArcade {
             if (paths!=null) Import(paths);
         }
 
-        // Accept both halves of a split ROM set together with the video.
+        // Accept both halves of a split ROM set and up to two transfers.
         // Validate every path before changing either mode's choices.
         void Import(string[] paths) {
             try {
-                string first=null, shared=null, second=null, driver=null, disc=null;
-                if (paths.Length<1 || paths.Length>3) throw new ArgumentException();
+                string first=null, shared=null, video=null, other=null, driver=null, disc=null;
+                if (paths.Length<1 || paths.Length>4) throw new ArgumentException();
                 foreach (string path in paths) {
                     if (!Path.IsPathRooted(path) || !File.Exists(path)) throw new ArgumentException();
                     string name=Path.GetFileName(path).ToLowerInvariant();
-                    string ext=Path.GetExtension(path).ToLowerInvariant();
                     if (name=="bsgalac.zip" && first==null) first=Path.GetDirectoryName(path);
                     else if (name=="firefox.zip" && shared==null) shared=Path.GetDirectoryName(path);
                     else if (name=="prototypes.exe" && driver==null) driver=Path.GetDirectoryName(path);
@@ -326,8 +394,12 @@ namespace OpenGalacticaArcade {
                             !folder.Parent.Name.Equals("roms",StringComparison.OrdinalIgnoreCase))
                             throw new ArgumentException();
                         disc=folder.Parent.Parent.FullName;
-                    } else if (second==null && (ext==".mp4" || ext==".mov" || ext==".m4v" || ext==".mkv"))
-                        second=path;
+                    } else if (IsRecording(path)) {
+                        if (video==null) video=path;
+                        else if (other==null && !video.Equals(path,StringComparison.OrdinalIgnoreCase))
+                            other=path;
+                        else throw new ArgumentException();
+                    }
                     else throw new ArgumentException();
                 }
                 if (shared!=null) {
@@ -339,10 +411,14 @@ namespace OpenGalacticaArcade {
                     }
                     first=shared;
                 }
-                if (first!=null || second!=null) {
+                if (first!=null || video!=null) {
                     if (driver!=null || disc!=null) throw new ArgumentException();
                     if (first!=null) romPath=first;
-                    if (second!=null) videoPath=second;
+                    if (video!=null) {
+                        videoPath=video;
+                        if (alternate.Length>0 || other!=null || File.Exists(AlternateFile)) changedPair=true;
+                        alternate=other??"";
+                    }
                     cabinet=false;
                 } else {
                     if (disc!=null && driver!=null && !driver.Equals(disc,StringComparison.OrdinalIgnoreCase))
@@ -355,7 +431,7 @@ namespace OpenGalacticaArcade {
             } catch (Exception ex) {
                 if (!(ex is ArgumentException || ex is IOException || ex is NotSupportedException)) throw;
                 Status("CHECK SELECTION",cabinet?@"Use prototypes.exe or its roms\bsgalac\bsgalac.chd.":
-                    "Choose bsgalac.zip, a recording, or both.",Art.Red);
+                    "Choose the ROM set and up to two recordings.",Art.Red);
             }
         }
 

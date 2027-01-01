@@ -10,7 +10,7 @@ python -B -m unittest discover -s tests -v
 
 The ordinary tests need no game files. They use blank buffers below the launcher's image checks, synthetic archive entries and a digital pilot that reads the previous update. They cover all courses, fuel exhaustion, a failed approach, reset, entering initials, strip addressing, cut alignment and rejection of bad inputs.
 
-One additional test can decode the whole 9,000-mile run from your own files without opening a window or writing captures. Set these variables only in the test shell. Leave them unset for the media-free tests.
+A neutral test pattern also checks that the first two brightness levels above black remain distinct at three display widths. One additional test can decode the whole 9,000-mile run from your own files without opening a window or writing captures. Set these variables only in the test shell. Leave them unset for the media-free tests.
 
 ```powershell
 $env:OGA_TEST_ROMS = (Resolve-Path ..\roms).Path
@@ -34,8 +34,8 @@ The following are scripted cabinet runs with Red's v0.5.0 build and an existing 
 - **Disc feedback** — At eight pictures into an impact interval, the script sampled the number reported by the cabinet. All 300 sampled updates across these runs pointed to the paired hit take, within two pictures of the clock. A single impact can produce more than one sampled update.
 - **Sound board** — In the 9,000-mile run the audio CPU read 88 requests for each of `0x32` and `0x33`, and 48 for `0x2A`. These counts show command delivery. They do not measure the loudspeaker output.
 - **Recovery** — One cabinet session missed all five rings at 43,250 points, ran out of fuel after 13 escapes on a second attempt, restarted the hard course during combat, then scored another hit on the first course. The 43,250 best survived all three restarts.
-- **Desktop** — An accelerated local flight decoded picture changes from the original 640 × 480 transfer, checked the requested timestamps and finished at 141,250. A separate real-time test used scripted SDL input to select the hard mission, pause, resume, score the first hit and restart.
-- **Video recipes** — The two main 2× routes were tested with 36-picture previews. A complete 404-frame test clip retained all video timestamps and the 580 AAC packets' presentation times and payloads. A gapped source was rejected. The cabinet trials used an existing disc. No new full-length 2× disc was made for this release.
+- **Desktop** — The same scripted 9,000-mile flight finished at 141,250 on both the original 640 × 480 recording and the new 1408 × 960 transfer. Both runs checked picture timestamps during play. A separate real-time test used scripted SDL input to select the hard mission, pause, resume, score the first hit and restart.
+- **Video recipes** — The two main 2× routes were tested with 36-picture previews. Two full-length faithful exports retained all 20,949 picture times and the times and contents of all 30,108 AAC packets. See the [full comparison](video.md#check-a-full-copy). A gapped source was rejected. The cabinet trials used an existing disc. Only the Desktop transfers were rebuilt.
 - **Limits** — These runs used software input and headless or dummy devices. A physical yoke, an original cabinet, analog output and cross-platform desktop play remain unverified. Direct and cabinet clocks need not agree on every field.
 
 ## Flight panel checks
@@ -43,6 +43,8 @@ The following are scripted cabinet runs with Red's v0.5.0 build and an existing 
 I rendered the Windows controls offscreen at 840 × 558, 1120 × 744, 1680 × 1116 and 2240 × 1488. I also created a native window on a 1280 × 720 work area and checked that the controls fit. These are layout checks. The larger sizes simulate the display scale.
 
 The launcher read the seven settings from version 0.1.0. The Desktop and Cabinet tabs, guide shortcuts, switch positions and return to the saved mode were checked with a temporary preferences file. **F5** ran the real Desktop check and **Check files** ran the Cabinet check. Both reported **READY TO LAUNCH**. The file selection tests passed a split set and a recording together, then tried duplicate archives, mixed modes and a shared archive in the wrong folder. The tests call the same import routine as a file drop.
+
+I added two recordings to Desktop and switched from 640 × 480 to 1408 × 960, reloaded the saved pair and switched back. Both checks placed picture 1 at frame 2 and found the sound track. The switch is hidden on the Cabinet and Guide pages. Selecting one version alone cleared the alternate path. A missing primary fell back to the available alternate.
 
 For a launch and return test I pressed Enter in the offscreen form. The panel minimized and started the installed runtime. A local test script passed the launcher's arguments to the real player and supplied SDL input. It selected the 9,000-mile flight, paused, resumed, hit the first Raider, restarted and quit. The form returned to its normal size with **FLIGHT ENDED** and accepted input again. The script and original media are separate from the download.
 
