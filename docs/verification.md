@@ -38,6 +38,14 @@ The following are scripted cabinet runs with Red's v0.5.0 build and an existing 
 - **Video recipes** — The two main 2× routes were tested with 36-picture previews. A complete 404-frame test clip retained all video timestamps and the 580 AAC packets' presentation times and payloads. A gapped source was rejected. The cabinet trials used an existing disc. No new full-length 2× disc was made for this release.
 - **Limits** — These runs used software input and headless or dummy devices. A physical yoke, an original cabinet, analog output and cross-platform desktop play remain unverified. Direct and cabinet clocks need not agree on every field.
 
+## Flight panel checks
+
+I rendered the Windows controls offscreen at 840 × 558, 1120 × 744, 1680 × 1116 and 2240 × 1488. I also created a native window on a 1280 × 720 work area and checked that the controls fit. These are layout checks. The larger sizes simulate the display scale.
+
+The launcher read the seven settings from version 0.1.0. The Desktop and Cabinet tabs, guide shortcuts, switch positions and return to the saved mode were checked with a temporary preferences file. **F5** ran the real Desktop check and **Check files** ran the Cabinet check. Both reported **READY TO LAUNCH**. The file selection tests passed a split set and a recording together, then tried duplicate archives, mixed modes and a shared archive in the wrong folder. The tests call the same import routine as a file drop.
+
+For a launch and return test I pressed Enter in the offscreen form. The panel minimized and started the installed runtime. A local test script passed the launcher's arguments to the real player and supplied SDL input. It selected the 9,000-mile flight, paused, resumed, hit the first Raider, restarted and quit. The form returned to its normal size with **FLIGHT ENDED** and accepted input again. The script and original media are separate from the download.
+
 ## Build the Windows launcher
 
 The GUI targets x64 Windows and .NET Framework 4.8. It can be built using the framework compiler without a separate SDK. Use a new path outside the checkout.
@@ -46,7 +54,7 @@ The GUI targets x64 Windows and .NET Framework 4.8. It can be built using the fr
 .\windows\build.ps1 -OutputDirectory ..\oga-build
 ```
 
-Place the executable beside `galactica.py` in a clean export of the source tree, with the Python modules and `flight` subfolder intact. Start it from that folder. Windows packages consist of the source export and this executable. No Python or third-party binaries are stored in the ZIP.
+Place the executable beside `galactica.py` in a clean export of the source tree. Keep the Python modules, the `flight` folder and `windows/Marquee.png` in place. The build creates the winged icon from [Badge.cs](../windows/Badge.cs) and embeds it in the executable. Windows packages consist of the source export and this executable. No Python interpreter or third-party binaries are stored in the ZIP.
 
 The optional launcher obtains [Python 3.13.17 embeddable x64](https://www.python.org/downloads/release/python-31317/) and three binary wheels. [Runtime.cs](../windows/Runtime.cs) pins all URLs and SHA-256 values. Each download is checked before unpacking into a private staging folder. The GUI prompts first. Calling `OpenGalacticaArcade.exe --install-runtime` explicitly requests this setup from the command line.
 

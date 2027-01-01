@@ -6,13 +6,21 @@ Bring **your own July game image and full interleaved recording**. The project i
 
 [Windows x64 download](https://github.com/CodaLilitari/OpenGalacticaArcade/releases/latest/download/OpenGalacticaArcade-Windows-x64.zip) · [Release notes and checksums](https://github.com/CodaLilitari/OpenGalacticaArcade/releases/latest) · [Picture and sound recipes](docs/video.md) · [Research and credits](docs/sources.md)
 
+![The Flight Test launcher with a painted space scene, flight controls and illuminated Launch button](docs/launcher.png)
+
 ## Get airborne
 
 1. Extract the entire Windows ZIP. Run `OpenGalacticaArcade.exe`. The launcher is unsigned. The first run asks before installing a private, checksum-verified player runtime from Python.org and PyPI. Allow about 52 MiB of downloads and 200 MiB of free space. Later play works offline.
 2. Choose **Desktop** for direct playback. Point the first chooser at `bsgalac.zip` and the second at the complete video. Keep the shared `firefox.zip` beside the game ZIP if you have the split set. Leave both archives zipped.
 3. Choose **Check files** and then **Launch**. Start with **1** and **Space**. Press **H** on the mission screen for instructions.
 
-Already running Red's cabinet build? Choose **Cabinet**, point the chooser at `prototypes.exe` and launch. This uses the recording you already converted to `roms/bsgalac/bsgalac.chd`. See [cabinet setup](docs/sources.md#cabinet-setup).
+Already running Red's cabinet build? Choose **Cabinet** and select `prototypes.exe` or its disc image in `roms/bsgalac/bsgalac.chd`. Both controls point to the same installation. See [cabinet setup](docs/sources.md#cabinet-setup).
+
+### At the flight panel
+
+You can drop a recording and `bsgalac.zip` onto the panel together. A split set can include `firefox.zip` from the same folder. Green lamps beside the files mean they were found. **Check files** verifies the chips and the recording or disc layout. The lower display reads **READY TO LAUNCH** when the checks pass.
+
+Press **F1** for the Pilot's Guide, **F5** to check files or **Enter** to launch. **Tab** moves between controls and **Space** operates the selected button. **Ctrl+O** opens the file picker. **Ctrl+V** accepts a local path. After a check or a flight the launcher remembers the media for each mode and your steering, display and sound settings.
 
 | | Desktop | Cabinet |
 | --- | --- | --- |

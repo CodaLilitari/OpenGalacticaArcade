@@ -14,6 +14,8 @@
 *.avi
 *.mpg
 *.png
+!/windows/Marquee.png
+!/docs/launcher.png
 *.jpg
 *.jpeg
 *.bmp

@@ -59,8 +59,12 @@ The distinctive slanted letters are already there. [letters.lua](../flight/lette
 - **Both** use the same hand-tracked sight positions, firing windows, alternate takes, course selection, bonus targets, boost, docking rings and session high scores. The stick moves the sight over a filmed flight. The player cannot freely pilot the camera.
 - Each completed run of Flight Test ends after one, two or three landings. PRO asks for greater accuracy over three waves. The original program's four- or eight-wave PRO limit is a separate behavior documented in [Red's cabinet notes](https://github.com/CodaLilitari/prototype-arcade-drivers/blob/1fa19761e196994d7aff203b9af0004bf97b0d5c/docs/battlestar-galactica.md). The added landings on shorter courses and the bonus escort are design decisions.
 
+## The launcher
+
+The [flight panel](launcher.png) is a modern design for this project. The [OpenMKZero launcher](https://github.com/CodaLilitari/OpenMKZero) inspired the idea of giving the game its own illustrated marquee. I used OpenAI ImageGen for the [panoramic painting](../windows/Marquee.png). The gold lettering, metal panels, switch caps, lights and winged flight pin are drawn in C#. The illustration and lettering were made for Flight Test. They are separate from the original cabinet graphics and the in-game character generator.
+
 ## Acknowledgments
 
 Dutchman2000 released the playable cabinet configuration of the program. ScottithGames documented the interleaved disc on video. Red developed the compatible MAME driver, studied the program and picture timing, and built [makedisc](https://github.com/CodaLilitari/prototype-arcade-drivers/blob/1fa19761e196994d7aff203b9af0004bf97b0d5c/tools/makedisc.cpp). The [MAME Lua reference](https://docs.mamedev.org/luascript/ref-render.html) describes the rendering interface used here.
 
-This repository distributes independent code. The driver, third-party runtimes, tools, optional models and all original game material have their own authors and terms. Please keep media and dumps out of patches and issue reports.
+This repository distributes independent code and the new launcher artwork. The driver, third-party runtimes, tools, optional models and all original game material have their own authors and terms. Please keep media and dumps out of patches and issue reports.
