@@ -27,6 +27,24 @@ def message(chip: bytes, at: int) -> str:
     raise ValueError(f"Unterminated label at {at:#06x}.")
 
 
+def table(chip: bytes, entry: int) -> tuple[int, bytes]:
+    """Read the operands of the known 6809 large-character routine."""
+    code = chip[entry : entry + 19]
+    if len(code) != 19:
+        raise ValueError(f"Missing character routine at {entry:#06x}.")
+    low, stop = code[3], code[7]  # Two CMPA instructions, upper bound excluded.
+    fallback, base = code[11], code[13]  # LDA and SUBA
+    address = int.from_bytes(code[15:17], "big")  # LDX
+    stride = code[18]  # LDB before MUL
+    if not (low == fallback == base == ord(" ") and stop == ord("Z") + 1 and stride == 6):
+        raise ValueError(f"Unexpected character range or stride at {entry:#06x}.")
+    start = address - 0xC000
+    end = start + (stop - low) * stride
+    if not 0 <= start < end <= len(chip):
+        raise ValueError(f"Character table at {address:#06x} falls outside the chip.")
+    return start, chip[start:end]
+
+
 def compare(july: bytes, reference: bytes) -> bool:
     ok = True
     for name, a, b in (
@@ -40,11 +58,17 @@ def compare(july: bytes, reference: bytes) -> bool:
             f"{name:18} {a:#06x} / {b:#06x}  {left!r}  {'match' if left == right else 'different'}"
         )
         ok &= left == right
-    length = 6 * (ord("Z") - ord("0") + 1)
-    pairs = zip(july[0x12D9 : 0x12D9 + length], reference[0x1C8F : 0x1C8F + length], strict=True)
-    same = sum(x == y for x, y in pairs)
-    print(f"Tile references    0x12d9 / 0x1c8f  {same}/{length} bytes match")
-    return ok and same == length
+    a, first = table(july, 0x0F33)
+    b, second = table(reference, 0x172F)
+    same = sum(x == y for x, y in zip(first, second, strict=True))
+    print(f"Space through Z    {a:#06x} / {b:#06x}  {same}/{len(first)} bytes match")
+    for name, data in (("July", first), ("Fire Fox", second)):
+        rows = {chr(32 + i // 6): data[i : i + 6] for i in range(0, len(data), 6)}
+        shared = rows["0"] == rows["O"] != rows[" "]
+        distinct = rows["1"] != rows["I"]
+        print(f"{name:18} 0 and O share a nonblank entry: {shared}. 1 and I differ: {distinct}.")
+        ok &= shared and distinct
+    return ok and same == len(first)
 
 
 def main():

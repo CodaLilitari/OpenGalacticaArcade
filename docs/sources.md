@@ -48,9 +48,24 @@ The chip labels and offsets below are enough to repeat the comparison using your
 | Mission selection prompt | `0x030A` | `0x0B99` |
 | Trigger prompt | `0x05CE` | `0x0E07` |
 | Initials prompt, first and second lines | `0x0637`, `0x0643` | `0x0E66`, `0x0E70` |
-| 258 matching bytes of character references, ASCII 0 through Z | `0x12D9` | `0x1C8F` |
+| Large-character routine | `0x0F33` | `0x172F` |
+| 354 matching bytes of tile numbers, space through Z | `0x1279–0x13DA` | `0x1C2F–0x1D90` |
+
+In both games, the digit **0** and the letter **O** use the same six tiles. **1** and **I** have different shapes. Four more codes (`&`, `<`, `>` and `@`) all point to one empty tile. That leaves 55 different tile sequences for the 59 codes.
+
+Both chips load at `$C000`. The 6809 routines at `$CF33` and `$D72F` accept codes `$20` through `$5A` and substitute a space for anything else. Each subtracts `$20`, multiplies by six and reads three pairs of tile numbers from a table at `$D279` or `$DC2F` respectively. The pairs go into tile RAM 64 positions apart. We checked all 256 input values in each routine with the border off. The [comparison tool](../tools/lettering.py) reads the range, stride and table address from those instructions and compares the entries without running the game.
 
 The distinctive slanted letters are already there. [letters.lua](../flight/letters.lua) looks up six tile numbers at `0x11B9 + 6 × ASCII` in the July program. Each number selects a packed 8 × 8 tile of 32 bytes in `136026.125`. The left pixel occupies the high nibble. Two columns by three rows make a 16 × 24 capital. Large headings use the double stroke from pen 7. Small meters add pen 12 for legibility. This choice, the colors and the new screen layouts belong to Flight Test. The repository contains no extracted font.
+
+## Takeoff and mission length in the prototype
+
+We ran the July program directly in Red’s modified MAME driver with the original fuel setting. Two 9,000-mile flights followed the same route through wave one. At the start of wave two we held the yoke centered in one run and pulled back in the other. Both showed 38 fuel and 123,500 points just before their paths diverged. The centered run went to the *Fire Fox* game-over screen. Pulling back brought up **5000 BONUS**, raised the score to 128,500 and kept the flight going.
+
+On the 6,000-mile flight the same bonus raised the score from 63,500 to 68,500. The tiles for **TAKE OFF** were in video RAM at `$1116` for 170 screen updates. We couldn’t read the words in the captures. Pulling back as the sight reappeared against black worked.
+
+The cabinet remembers the pull. While the takeoff check is active, the routine at `$9817` sets a flag at `$0082` if the processed pitch at `$00B4` reaches `$C0` or higher. We ran all 256 possible pitch values through the check in isolation, then returned the input to center. The 64 values from `$C0` through `$FF` still took the success branch at `$97F6` and reached the scoring call at `$6087`. This threshold applies to the cabinet’s internal value. The travel required on a physical controller depends on calibration.
+
+The cabinet's **Pro Limit** switch sets PRO to four waves on Moderate and eight on Hardest. We checked that the switch changed the flag at `$0207` in the running machine. Separately, we ran the 6809 comparisons at `$7A3A` and `$8E16` for all four missions and both flag values. Each reads the wave counter at `$0256`, which starts at zero. The final indices for PRO were 3 and 7. The switch left the shorter routes at one, two and three waves. These are programmed limits. Our flights on the original fuel setting ended before the last wave of PRO.
 
 ## Flight Test rules
 
